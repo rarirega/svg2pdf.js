@@ -10,8 +10,8 @@ import { Matrix } from 'jspdf'
 import { Viewport } from '../context/viewport'
 import { computeViewBoxTransform } from '../utils/transform'
 
-// groups: 1: mime-type (+ charset), 2: mime-type (w/o charset), 3: charset, 4: base64?, 5: body
-export const dataUriRegex = /^\s*data:(([^/,;]+\/[^/,;]+)(?:;([^,;=]+=[^,;=]+))?)?(?:;(base64))?,((?:.|\s)*)$/i
+// groups: 1: mime-type (+ charset), 2: mime-type (w/o charset), 3: charset, 4: base64?
+export const dataUriRegex = /^\s*data:(([^/,;]+\/[^/,;]+)(?:;([^,;=]+=[^,;=]+))?)?(?:;(base64))?$/i
 export class ImageNode extends GraphicsNode {
   private readonly imageLoadingPromise: Promise<{ data: string; format: string }> | null = null
   private readonly imageUrl: string | null
@@ -121,7 +121,9 @@ export class ImageNode extends GraphicsNode {
   static async fetchImageData(imageUrl: string): Promise<{ data: string; format: string }> {
     let data, format
 
-    const match = imageUrl.match(dataUriRegex)
+    const separatorIndex = imageUrl.indexOf(',')
+    const match =
+      separatorIndex !== -1 ? imageUrl.slice(0, separatorIndex).match(dataUriRegex) : null
     if (match) {
       const mimeType = match[2]
       const mimeTypeParts = mimeType.split('/')
@@ -131,7 +133,7 @@ export class ImageNode extends GraphicsNode {
 
       format = mimeTypeParts[1]
 
-      data = match[5]
+      data = imageUrl.slice(separatorIndex + 1)
 
       if (match[4] === 'base64') {
         data = data.replace(/\s/g, '')
