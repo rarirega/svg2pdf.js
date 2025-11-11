@@ -133,7 +133,8 @@ export function parseAttributes(context: Context, svgNode: SvgNode, node?: Eleme
 
   const alignmentBaseline =
     getAttribute(domNode, context.styleSheets, 'vertical-align') ||
-    getAttribute(domNode, context.styleSheets, 'alignment-baseline')
+    getAttribute(domNode, context.styleSheets, 'alignment-baseline') ||
+    getAttribute(domNode, context.styleSheets, 'dominant-baseline')
   if (alignmentBaseline) {
     const matchArr = alignmentBaseline.match(
       /(baseline|text-bottom|alphabetic|ideographic|middle|central|mathematical|text-top|bottom|center|top|hanging)/
@@ -244,9 +245,7 @@ export function applyAttributes(
     )
   }
 
-  if (childContext.attributeState.strokeLinecap !== parentContext.attributeState.strokeLinecap) {
-    childContext.pdf.setLineCap(childContext.attributeState.strokeLinecap)
-  }
+  childContext.pdf.setLineCap(childContext.attributeState.strokeLinecap)
 
   if (childContext.attributeState.strokeLinejoin !== parentContext.attributeState.strokeLinejoin) {
     childContext.pdf.setLineJoin(childContext.attributeState.strokeLinejoin)
